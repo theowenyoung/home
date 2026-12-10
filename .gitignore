@@ -21,6 +21,8 @@ node_modules
 .codex/*
 !.codex/skills
 !.codex/skills/**
+.codex/skills/.system/
+.codex/skills/myco-cli/
 
 !.agents/
 .agents/*
@@ -83,6 +85,8 @@ __pycache__/
 .config/caddy/autosave.json
 .config/.wrangler
 .config/cloudflare/
+.config/myco/
+.config/readfriends/
 .config/qBittorrent
 .config/zed/**
 !.config/zed/settings.json
