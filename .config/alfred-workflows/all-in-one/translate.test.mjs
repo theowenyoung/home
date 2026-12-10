@@ -1,7 +1,8 @@
-import { getIcibaWord, translateWithDeepl } from "./translate.mjs";
+import { translateWithDeepl } from "./translate.mjs";
 import assert from "node:assert";
 import { test } from "node:test";
 import { downloadAndPlayMP3 } from "./play.mjs";
+
 test("test translate", async (t) => {
   const result = await translateWithDeepl({
     from: "en",
@@ -10,12 +11,6 @@ test("test translate", async (t) => {
   });
   // This test passes because it does not throw an exception.
   assert.strictEqual(result.text, "你好");
-});
-
-test("test getIcibaWord", async (t) => {
-  const result = await getIcibaWord("hello");
-  // This test passes because it does not throw an exception.
-  console.log("result", result.symbols[0].parts);
 });
 
 test("play mp3", async (t) => {
