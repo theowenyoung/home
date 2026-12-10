@@ -31,7 +31,7 @@ EOF
   esac
 done
 
-chmod +x "$BASE_DIR/bin/agent-chrome" "$BASE_DIR/bin/agent-chrome-mcp" "$BASE_DIR/setup.sh"
+chmod +x "$BASE_DIR/bin/agent-chrome" "$BASE_DIR/bin/agent-chrome-mcp" "$BASE_DIR/bin/agent-chrome-live.mjs" "$BASE_DIR/setup.sh"
 
 UID_NUM="$(id -u)"
 

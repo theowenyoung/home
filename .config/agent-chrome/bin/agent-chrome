@@ -2,11 +2,23 @@
 set -euo pipefail
 
 PORT="${AGENT_CHROME_PORT:-9333}"
+LIVE_PORT="${AGENT_CHROME_LIVE_PORT:-9334}"
+LIVE_STATE="${AGENT_CHROME_LIVE_STATE:-/tmp/agent-chrome-live.json}"
+LIVE_LOG="${AGENT_CHROME_LIVE_LOG:-$HOME/Library/Logs/agent-chrome-live.log}"
+SOURCE="$0"
+while [[ -L "$SOURCE" ]]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
 PROFILE_DIR="${AGENT_CHROME_PROFILE:-$HOME/.local/share/agent-chrome-profile}"
 CHROME_BIN="${AGENT_CHROME_BIN:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 LOG_FILE="${AGENT_CHROME_LOG:-$HOME/Library/Logs/agent-chrome.log}"
 LAUNCHD_LABEL="com.local.agent-chrome"
 CDP_URL="http://127.0.0.1:${PORT}/json/version"
+
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 is_running() {
   curl -sf --max-time 2 "$CDP_URL" >/dev/null 2>&1
@@ -118,26 +130,124 @@ cmd_open() {
   echo "opened ${target_url} in agent-chrome"
 }
 
+live_pid() {
+  if [[ -f "$LIVE_STATE" ]]; then
+    node -e 'try { const s = JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if (s.pid) console.log(s.pid); } catch {}' "$LIVE_STATE" 2>/dev/null || true
+  fi
+}
+
+cmd_live_stop() {
+  local pid
+  pid="$(live_pid)"
+  if [[ -n "$pid" ]] && kill -0 "$pid" >/dev/null 2>&1; then
+    kill -TERM "$pid" >/dev/null 2>&1 || true
+    for _ in $(seq 1 20); do
+      if ! kill -0 "$pid" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.1
+    done
+    rm -f "$LIVE_STATE"
+    echo "stopped agent-chrome live (pid ${pid})"
+    return 0
+  fi
+  rm -f "$LIVE_STATE"
+  echo "agent-chrome live is not running"
+}
+
+cmd_live_status() {
+  local pid
+  pid="$(live_pid)"
+  if [[ -n "$pid" ]] && kill -0 "$pid" >/dev/null 2>&1; then
+    node -e 'const s = JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); console.log("running (pid " + s.pid + ")\n" + s.url);' "$LIVE_STATE"
+    return 0
+  fi
+  echo "stopped"
+  return 1
+}
+
+cmd_live() {
+  local fg=0
+  local args=()
+  while (( $# > 0 )); do
+    case "$1" in
+      --fg|--foreground) fg=1; shift ;;
+      --stop) cmd_live_stop; return $? ;;
+      --status) cmd_live_status; return $? ;;
+      *) args+=("$1"); shift ;;
+    esac
+  done
+
+  cmd_ensure >/dev/null
+  mkdir -p "$(dirname "$LIVE_LOG")"
+
+  # Stop any previous live server so we always issue a fresh one-time token.
+  local old_pid
+  old_pid="$(live_pid)"
+  if [[ -n "$old_pid" ]] && kill -0 "$old_pid" >/dev/null 2>&1; then
+    kill -TERM "$old_pid" >/dev/null 2>&1 || true
+    sleep 0.25
+  fi
+  rm -f "$LIVE_STATE"
+
+  if (( fg == 1 )); then
+    exec node "$SCRIPT_DIR/agent-chrome-live.mjs" --port "$LIVE_PORT" "${args[@]}"
+  fi
+
+  nohup node "$SCRIPT_DIR/agent-chrome-live.mjs" --port "$LIVE_PORT" "${args[@]}" \
+    </dev/null >"$LIVE_LOG" 2>&1 &
+  disown || true
+
+  for _ in $(seq 1 40); do
+    if [[ -f "$LIVE_STATE" ]]; then
+      local url
+      url="$(node -e 'try { const s = JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if (s.url) console.log(s.url); } catch {}' "$LIVE_STATE" 2>/dev/null || true)"
+      if [[ -n "$url" ]]; then
+        echo "$url"
+        return 0
+      fi
+    fi
+    sleep 0.15
+  done
+
+  echo "Error: agent-chrome live failed to start. Check $LIVE_LOG" >&2
+  tail -n 20 "$LIVE_LOG" >&2 || true
+  return 1
+}
+
 case "${1:-ensure}" in
   ensure|start) cmd_ensure ;;
   foreground)   cmd_foreground ;;
   status)       cmd_status ;;
   stop)         cmd_stop ;;
   open)         shift; cmd_open "${1:-about:blank}" ;;
+  live)         shift; cmd_live "$@" ;;
+  live-stop)    cmd_live_stop ;;
+  live-status)  cmd_live_status ;;
   -h|--help|help)
     cat <<EOF
 Usage: agent-chrome <command>
 
 Commands:
-  ensure | start   Start the dedicated Chrome profile if not already running (default)
-  status           Show CDP readiness and browser version on 127.0.0.1:${PORT}
-  stop             Gracefully stop the dedicated Chrome profile instance
-  open [url]       Ensure running and open a URL in the dedicated Chrome window
-  foreground       Run Chrome in the foreground (used by macOS LaunchAgent)
+  ensure | start     Start the dedicated Chrome profile if not already running (default)
+  status             Show CDP readiness and browser version on 127.0.0.1:${PORT}
+  stop               Gracefully stop the dedicated Chrome profile instance
+  open [url]         Ensure running and open a URL in the dedicated Chrome window
+  live [url] [opts]  Start temporary CDP Live View server over Tailscale (for remote login)
+  live-status        Show running Live View status and URL
+  live-stop          Stop the Live View server
+  foreground         Run Chrome in the foreground (used by macOS LaunchAgent)
+
+Live options:
+  --port <n>         HTTP/WS port (default: ${LIVE_PORT})
+  --ttl <sec>        Idle auto-shutdown seconds (default: 900; 0 to disable)
+  --fg               Run Live View in foreground
+  --stop / --status  Alias for live-stop / live-status
 
 Environment:
-  AGENT_CHROME_PORT     CDP port (default: 9333)
-  AGENT_CHROME_PROFILE  User data dir (default: ~/.local/share/agent-chrome-profile)
+  AGENT_CHROME_PORT       CDP port (default: 9333)
+  AGENT_CHROME_LIVE_PORT  Live View port (default: 9334)
+  AGENT_CHROME_PROFILE    User data dir (default: ~/.local/share/agent-chrome-profile)
 EOF
     ;;
   *)

@@ -25,11 +25,23 @@ When an `agent-chrome` MCP tool reports a connection refused / browser closed er
    ```
 3. Retry the `agent-chrome` MCP tool call.
 
-## Sign-In / CAPTCHA Handoff
+## Sign-In / CAPTCHA Handoff (Remote Live View)
 
-1. Leave the target login or verification page open in the Agent Chrome window.
-2. Tell the user clearly which site needs sign-in or verification in the dedicated **Agent Chrome** window on the host machine (or run `~/.config/agent-chrome/bin/agent-chrome open <url>` if they want the URL focused).
-3. Wait for the user to confirm completion, then continue using `agent-chrome` MCP tools on the same authenticated session.
+1. Leave the target login or verification page open in the Agent Chrome window (or pass its URL directly to `agent-chrome live <url>`).
+2. Start the temporary token-protected CDP Live View server so the user can sign in from any Tailscale device (phone or laptop) without macOS Screen Sharing:
+   - From an agent `run_command` tool, run in foreground mode as a daemon (`IsDaemon: true`, `WaitMsBeforeAsync: 3000`) so the process stays alive across turns until the user clicks **完成并关闭**:
+     ```bash
+     ~/.config/agent-chrome/bin/agent-chrome live --fg
+     ```
+     *(Optionally pass a URL to open in a new tab: `agent-chrome live --fg https://mp.weixin.qq.com`.)*
+   - From an interactive terminal, `agent-chrome live` backgrounds itself automatically.
+3. Send the printed Tailscale URL (`http://<tailscale-ip>:9334/?t=<one-time-token>`) to the user and tell them which site needs sign-in or verification.
+4. Wait for the user to finish (they can click **完成并关闭** in the toolbar to shut down the live server immediately; it also auto-exits after 15 minutes of inactivity, or you can run `agent-chrome live-stop`), then continue using `agent-chrome` MCP tools on the same authenticated session.
+
+## Session Check & Tab Hygiene
+
+- Before modifying content in an already-open authenticated tab (especially `mp.weixin.qq.com` or admin dashboards), reload or visit the home URL first to confirm the session/token is still valid; never clear or paste into a stale/expired editor tab.
+- Reuse existing tabs on the same site instead of opening duplicates, and call `close_page` on temporary tabs as soon as your task is done so unused tabs do not accumulate.
 
 ## Stopping or Re-registering
 

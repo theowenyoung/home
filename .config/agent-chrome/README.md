@@ -13,7 +13,8 @@
 ├── README.md                               # 本说明文档
 ├── setup.sh                                # 新机器一键激活脚本（幂等）
 ├── bin/
-│   ├── agent-chrome                        # 独立 Chrome 生命周期管理（ensure/status/stop/open）
+│   ├── agent-chrome                        # 独立 Chrome 生命周期管理（ensure/status/stop/open/live）
+│   ├── agent-chrome-live.mjs               # 零依赖 CDP Screencast 远程登录 Live View 服务
 │   └── agent-chrome-mcp                    # MCP 启动包装器（自动补全 PATH 并自愈拉起 Chrome）
 ├── launchd/
 │   └── com.local.agent-chrome.plist.tmpl   # macOS 登录自启模板（不含硬编码用户名）
@@ -57,6 +58,8 @@
 agent-chrome status                  # 检查 127.0.0.1:9333 CDP 状态
 agent-chrome ensure                  # 幂等拉起（已运行则无操作）
 agent-chrome open https://luma.com   # 在分身 Chrome 中打开指定网址
+agent-chrome live [url]              # 启动临时远程 Live View（输出带一次性 Token 的 Tailscale 链接）
+agent-chrome live-stop               # 手动关闭 Live View 服务（也可在页面右上角点「完成并关闭」）
 agent-chrome stop                    # 仅关闭分身 Chrome（不影响主 Chrome）
 ```
 
