@@ -1,5 +1,4 @@
 {
-  "env": {},
   "hooks": {
     "SessionEnd": [
       {
@@ -7,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx --yes ccclub@0.9.9 sync --silent",
+            "command": "npx --yes ccclub@0.9.6 sync --silent",
             "async": true,
             "timeout": 120
           }
@@ -16,179 +15,20 @@
     ],
     "Stop": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      },
-      {
         "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "npx --yes ccclub@0.9.9 sync --silent",
+            "command": "npx --yes ccclub@0.9.6 sync --silent",
             "async": true,
             "timeout": 120
           }
         ]
       }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "TeammateIdle": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -f '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -r '/Users/green/.orca/agent-hooks/claude-hook.sh' ] && [ -x '/Users/green/.orca/agent-hooks/claude-hook.sh' ]; then /bin/sh '/Users/green/.orca/agent-hooks/claude-hook.sh'; else cat >/dev/null 2>&1 || :; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SessionStart": [],
-    "PreCompact": []
+    ]
   },
   "statusLine": {
     "type": "command",
     "command": "ccclub-statusline"
-  },
-  "enabledPlugins": {
-    "commit-commands@claude-plugins-official": true,
-    "startup@startup-skill": true,
-    "idea-to-ship@nelsonwerd": true,
-    "i-have-adhd@i-have-adhd": true,
-    "springbrand@springbrand": true
-  },
-  "extraKnownMarketplaces": {
-    "startup-skill": {
-      "source": {
-        "source": "github",
-        "repo": "ferdinandobons/startup-skill"
-      }
-    },
-    "nelsonwerd": {
-      "source": {
-        "source": "github",
-        "repo": "nelsonwerd/idea-to-ship-skills"
-      }
-    },
-    "i-have-adhd": {
-      "source": {
-        "source": "github",
-        "repo": "ayghri/i-have-adhd"
-      }
-    },
-    "springbrand": {
-      "source": {
-        "source": "github",
-        "repo": "springbrand-lab/springbrand-agent-setup"
-      }
-    }
-  },
-  "effortLevel": "xhigh",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "xhigh"
-    }
-  },
-  "tui": "fullscreen",
-  "skipDangerousModePermissionPrompt": true,
-  "theme": "dark",
-  "switchModelsOnFlag": false,
-  "agentPushNotifEnabled": true,
-  "defaultMode": "auto"
+  }
 }
