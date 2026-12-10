@@ -49,19 +49,12 @@ cask "ghostty"                     # 现代 GPU 终端
 cask "font-fira-code-nerd-font"    # 等宽字体含图标（终端/编辑器用）
 
 # --- 开发工具 ---
-cask "cc-switch"                   # Claude Code 多账号/配置切换
-cask "steipete/tap/codexbar"       # codexbar
 cask "orbstack"                    # Docker Desktop 替代品（更轻量）
 cask "sequel-ace"                  # MySQL / MariaDB GUI
 cask "postico"                     # PostgreSQL GUI
 cask "android-platform-tools"      # Android SDK 工具, adb devices
 cask "tailscale"                   # Tailscale VPN
 
-# --- AI 桌面端 ---
-cask "claude"                      # Claude 桌面端
-cask "chatgpt"                     # ChatGPT 桌面端
-cask "codex"                       # OpenAI Codex 桌面端
-cask "codex-app"
 
 # --- 效率工具 ---
 cask "alfred"                      # 启动器 + 工作流

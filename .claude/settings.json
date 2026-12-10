@@ -30,5 +30,6 @@
   "statusLine": {
     "type": "command",
     "command": "ccclub-statusline"
-  }
+  },
+  "crossSessionInbound": "accept"
 }
